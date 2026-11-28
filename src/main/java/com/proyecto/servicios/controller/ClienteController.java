@@ -55,6 +55,6 @@ public class ClienteController {
     public ResponseEntity<ApiResponse<Void>> darDeBaja(@Valid @RequestBody ClienteBajaRequest request) {
         clienteService.darDeBajaCliente(request.getId());
         return ResponseEntity.ok(ApiResponse.<Void>exito(HttpStatus.OK,
-                "Cliente dado de baja correctamente; su usuario fue desactivado", null));
+                "Cliente dado de baja correctamente; su usuario y sus cuentas fueron desactivados", null));
     }
 }

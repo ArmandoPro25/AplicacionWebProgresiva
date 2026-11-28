@@ -38,6 +38,14 @@ public class ProductoSyncServiceImpl implements ProductoSyncService {
         try {
             ProductoListResponse response = productoService.consultarServicioExterno();
 
+                if (response == null || response.getProductos() == null || response.getProductos().isEmpty()) {
+                    String codigo = (response != null && response.getMensaje() != null)
+                    ? response.getMensaje().getCodigo()
+                    : "desconocido";
+                    log.warn("El servicio externo no devolvió productos (codigo={}). Se conserva el catálogo anterior", codigo);
+                    return;
+                }
+
             ProductoSnapshotDocument snapshot = mapearSnapshot(response);
             snapshotRepository.save(snapshot);
             log.info("Snapshot del catálogo de productos guardado en MongoDB");

@@ -192,11 +192,15 @@ public class ClienteServiceImpl implements ClienteService {
         return clienteRepository.save(cliente);
     }
 
-    @Override
+        @Override
     @Transactional
     public void darDeBajaCliente(Integer id) {
         Cliente cliente = obtenerPorId(id);
         cliente.setActivo(false);
+
+        if (cliente.getCuentas() != null) {
+            cliente.getCuentas().forEach(cuenta -> cuenta.setEstatus("INACTIVA"));
+        }
         clienteRepository.save(cliente);
 
         usuarioRepository.findByClienteId(id).ifPresent(usuario -> {
@@ -204,9 +208,9 @@ public class ClienteServiceImpl implements ClienteService {
             usuarioRepository.save(usuario);
         });
 
-        log.info("Cliente id={} dado de baja; usuario asociado desactivado", id);
+        log.info("Cliente id={} dado de baja; usuario y cuentas desactivados", id);
     }
-
+    
     private Domicilio mapearDomicilio(DomicilioRequest r) {
         Domicilio d = new Domicilio();
         d.setCalle(r.getCalle());
