@@ -34,6 +34,12 @@ public class Usuario {
     @Column(name = "activo", nullable = false)
     private Boolean activo = true;
 
+    @Column(name = "totp_secreto", length = 128)
+    private String totpSecreto;
+
+    @Column(name = "totp_activo", nullable = false)
+    private Boolean totpActivo = false;
+
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

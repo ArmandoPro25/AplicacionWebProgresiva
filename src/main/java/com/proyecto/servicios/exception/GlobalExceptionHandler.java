@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({ClienteNoEncontradoException.class, CuentaNoEncontradaException.class,
-            UsuarioNoEncontradoException.class})
+        UsuarioNoEncontradoException.class, TransaccionNoEncontradaException.class})
     public ResponseEntity<ApiResponse<Void>> manejarNoEncontrado(RuntimeException ex) {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), null);
     }
@@ -76,6 +76,41 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ContrasenaInvalidaException.class)
     public ResponseEntity<ApiResponse<Void>> manejarContrasenaInvalida(ContrasenaInvalidaException ex) {
         return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
+    }
+
+        @ExceptionHandler({OperacionInvalidaException.class, SaldoInsuficienteException.class})
+    public ResponseEntity<ApiResponse<Void>> manejarOperacionRechazada(RuntimeException ex) {
+        return respuesta(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(CuentaInactivaException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarCuentaInactiva(CuentaInactivaException ex) {
+        return respuesta(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(OperacionNoAutorizadaException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarNoAutorizada(OperacionNoAutorizadaException ex) {
+        return respuesta(HttpStatus.FORBIDDEN, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(ProveedorRechazoException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarProveedor(ProveedorRechazoException ex) {
+        return respuesta(HttpStatus.BAD_GATEWAY, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler({GestoPagoCifradoException.class, ProductoServiceException.class})
+    public ResponseEntity<ApiResponse<Void>> manejarServicioPagosNoDisponible(RuntimeException ex) {
+        log.error("Servicio de pagos no disponible (tipo={})", ex.getClass().getSimpleName());
+        return respuesta(HttpStatus.SERVICE_UNAVAILABLE,
+                "El servicio de pagos no está disponible temporalmente; no se realizó ningún cargo", null);
+    }
+
+    @ExceptionHandler(SesionActivaException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarSesionActiva(SesionActivaException ex) {
+        Map<String, String> detalle = ex.getPlataformaActiva() != null
+                ? Map.of("plataformaActiva", ex.getPlataformaActiva().name())
+                : null;
+        return respuesta(HttpStatus.CONFLICT, ex.getMessage(), detalle);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

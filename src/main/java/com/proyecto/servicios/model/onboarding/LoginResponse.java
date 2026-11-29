@@ -1,12 +1,4 @@
 package com.proyecto.servicios.model.onboarding;
 
-import lombok.Getter;
-
-@Getter
-public class LoginResponse {
-    private final String token;
-
-    public LoginResponse(String token) {
-        this.token = token;
-    }
+public record LoginResponse(EstadoLogin estado, String tokenTemporal) {
 }
