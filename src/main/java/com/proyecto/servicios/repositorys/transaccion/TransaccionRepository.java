@@ -34,4 +34,9 @@ public interface TransaccionRepository extends JpaRepository<Transaccion, Long> 
 
     @EntityGraph(attributePaths = "cuenta")
     Optional<Transaccion> findByIdAndCuenta_Cliente_IdAndEstado(Long id, Integer clienteId, EstadoTransaccion estado);
+
+    @EntityGraph(attributePaths = "cuenta")
+    Page<Transaccion> findByCuenta_Cliente_Id(Integer clienteId, Pageable pageable);
+
+    long countByCuenta_Cliente_IdAndEstadoIn(Integer clienteId, Collection<EstadoTransaccion> estados);
 }
