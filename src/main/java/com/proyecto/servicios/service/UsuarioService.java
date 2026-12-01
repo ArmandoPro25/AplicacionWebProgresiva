@@ -4,6 +4,8 @@ import com.proyecto.servicios.model.onboarding.UsuarioPasswordRequest;
 import com.proyecto.servicios.model.onboarding.UsuarioResponse;
 
 public interface UsuarioService {
-    UsuarioResponse consultarPorId(Integer id);
-    void cambiarPassword(UsuarioPasswordRequest request);
+
+    UsuarioResponse consultarPorId(Integer id, String correoAutenticado);
+
+    void cambiarPassword(String correoAutenticado, UsuarioPasswordRequest request);
 }

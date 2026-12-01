@@ -21,4 +21,6 @@ public interface CuentaRepository extends JpaRepository<Cuenta, Integer> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Cuenta c where c.id = :id")
     Optional<Cuenta> findByIdParaActualizar(@Param("id") Integer id);
+
+    List<Cuenta> findByCliente_Id(Integer clienteId);
 }

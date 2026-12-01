@@ -7,6 +7,11 @@ import com.proyecto.servicios.repositorys.cuenta.CuentaRepository;
 import com.proyecto.servicios.service.CuentaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import com.proyecto.servicios.entity.usuario.Usuario;
+import com.proyecto.servicios.exception.UsuarioNoEncontradoException;
+import com.proyecto.servicios.model.onboarding.CuentaResumenResponse;
+import com.proyecto.servicios.repositorys.usuario.UsuarioRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -15,14 +20,16 @@ import java.util.List;
 @Service
 public class CuentaServiceImpl implements CuentaService {
 
-    private final CuentaRepository cuentaRepository;
+        private final CuentaRepository cuentaRepository;
+    private final UsuarioRepository usuarioRepository;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     @Value("${cuenta.saldo-inicial:0.00}")
     private BigDecimal saldoInicial;
 
-    public CuentaServiceImpl(CuentaRepository cuentaRepository) {
+    public CuentaServiceImpl(CuentaRepository cuentaRepository, UsuarioRepository usuarioRepository) {
         this.cuentaRepository = cuentaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
@@ -44,6 +51,16 @@ public class CuentaServiceImpl implements CuentaService {
     @Override
     public List<Cuenta> obtenerCuentasActivas() {
         return cuentaRepository.findByEstatus("ACTIVA");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CuentaResumenResponse> misCuentas(String correoUsuario) {
+        Usuario usuario = usuarioRepository.findByCorreo(correoUsuario)
+                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
+        return cuentaRepository.findByCliente_Id(usuario.getCliente().getId()).stream()
+                .map(c -> new CuentaResumenResponse(c.getNumeroCuenta(), c.getSaldo(), c.getEstatus()))
+                .toList();
     }
 
     private String generarNumeroCuentaUnico() {

@@ -2,6 +2,7 @@ package com.proyecto.servicios.service.Impl;
 
 import com.proyecto.servicios.entity.usuario.Usuario;
 import com.proyecto.servicios.exception.ContrasenaInvalidaException;
+import com.proyecto.servicios.exception.OperacionNoAutorizadaException;
 import com.proyecto.servicios.exception.UsuarioInactivoException;
 import com.proyecto.servicios.exception.UsuarioNoEncontradoException;
 import com.proyecto.servicios.model.onboarding.UsuarioPasswordRequest;
@@ -27,14 +28,20 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     @Transactional(readOnly = true)
-    public UsuarioResponse consultarPorId(Integer id) {
-        return aResponse(obtenerPorId(id));
+    public UsuarioResponse consultarPorId(Integer id, String correoAutenticado) {
+        Usuario usuario = obtenerPorId(id);
+        // Un usuario solo puede consultar su propia información
+        if (!usuario.getCorreo().equalsIgnoreCase(correoAutenticado)) {
+            throw new OperacionNoAutorizadaException("No tienes permiso para consultar a otro usuario");
+        }
+        return aResponse(usuario);
     }
 
     @Override
     @Transactional
-    public void cambiarPassword(UsuarioPasswordRequest request) {
-        Usuario usuario = obtenerPorId(request.getId());
+    public void cambiarPassword(String correoAutenticado, UsuarioPasswordRequest request) {
+        Usuario usuario = usuarioRepository.findByCorreo(correoAutenticado)
+                .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
 
         if (!Boolean.TRUE.equals(usuario.getActivo())) {
             throw new UsuarioInactivoException("El usuario se encuentra inactivo");
