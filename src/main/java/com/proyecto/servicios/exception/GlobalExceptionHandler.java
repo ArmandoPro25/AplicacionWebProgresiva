@@ -113,6 +113,12 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage(), detalle);
     }
 
+    @ExceptionHandler(CuentaBloqueadaException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarBloqueo(CuentaBloqueadaException ex) {
+        return respuesta(HttpStatus.LOCKED, ex.getMessage(),
+                Map.of("minutosRestantes", String.valueOf(ex.getMinutosRestantes())));
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> manejarMetodo(HttpRequestMethodNotSupportedException ex) {
         return respuesta(HttpStatus.METHOD_NOT_ALLOWED, "El método " + ex.getMethod() + " no está permitido en esta ruta", null);

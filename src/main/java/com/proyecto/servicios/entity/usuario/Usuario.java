@@ -40,6 +40,12 @@ public class Usuario {
     @Column(name = "totp_activo", nullable = false)
     private Boolean totpActivo = false;
 
+    @Column(name = "intentos_fallidos", nullable = false)
+    private Short intentosFallidos = 0;
+
+    @Column(name = "bloqueado_hasta")
+    private LocalDateTime bloqueadoHasta;
+
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

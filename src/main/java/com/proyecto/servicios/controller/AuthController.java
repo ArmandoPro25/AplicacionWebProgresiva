@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import com.proyecto.servicios.model.onboarding.RecuperacionRequest;
 
 @RestController
 public class AuthController {
@@ -52,5 +53,12 @@ public class AuthController {
             @RequestHeader(value = "Authorization", required = false) String authorization) {
         authService.logout(authorization);
         return ResponseEntity.ok(ApiResponse.exito(HttpStatus.OK, "Sesión cerrada correctamente", null));
+    }
+
+    @PostMapping("/auth/recuperar")
+    public ResponseEntity<ApiResponse<Void>> recuperar(@Valid @RequestBody RecuperacionRequest request) {
+        authService.recuperarPassword(request);
+        return ResponseEntity.ok(ApiResponse.exito(HttpStatus.OK,
+                "Contraseña restablecida correctamente; ya puedes iniciar sesión", null));
     }
 }

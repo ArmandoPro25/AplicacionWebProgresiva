@@ -5,6 +5,7 @@ import com.proyecto.servicios.model.onboarding.Configuracion2faResponse;
 import com.proyecto.servicios.model.onboarding.LoginRequest;
 import com.proyecto.servicios.model.onboarding.LoginResponse;
 import com.proyecto.servicios.model.onboarding.VerificacionRequest;
+import com.proyecto.servicios.model.onboarding.RecuperacionRequest;
 
 public interface AuthService {
 
@@ -15,4 +16,6 @@ public interface AuthService {
     AccesoResponse verificarSegundoFactor(String authorization, VerificacionRequest request);
 
     void logout(String authorization);
+
+    void recuperarPassword(RecuperacionRequest request);
 }

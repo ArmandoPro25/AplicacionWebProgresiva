@@ -50,7 +50,7 @@ public class SecurityConfig {
                     .authenticationEntryPoint((req, res, ex) -> escribirError(res, 401, "No autenticado: falta el token o es inválido"))
                     .accessDeniedHandler((req, res, ex) -> escribirError(res, 403, "No tienes permisos para realizar esta acción")))
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/auth/login", "/auth/2fa/**").permitAll()
+                    .requestMatchers("/auth/login", "/auth/recuperar", "/auth/2fa/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/clientes").permitAll()
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                     .requestMatchers("/actuator/health").permitAll()
