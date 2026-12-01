@@ -44,4 +44,8 @@ public class VentaRequest {
     @DecimalMin(value = "0.01", message = "El monto debe ser mayor a cero")
     @Digits(integer = 10, fraction = 2, message = "El monto admite máximo 10 enteros y 2 decimales")
     private BigDecimal montoPago;
+
+    @NotBlank(message = "El código de verificación 2FA es obligatorio")
+    @Pattern(regexp = "\\d{6}", message = "El código de verificación 2FA debe contener exactamente 6 dígitos")
+    private String codigo2fa;
 }

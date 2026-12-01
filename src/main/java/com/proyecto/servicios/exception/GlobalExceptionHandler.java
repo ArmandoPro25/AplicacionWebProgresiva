@@ -50,7 +50,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({ClienteNoEncontradoException.class, CuentaNoEncontradaException.class,
-        UsuarioNoEncontradoException.class, TransaccionNoEncontradaException.class})
+        UsuarioNoEncontradoException.class, TransaccionNoEncontradaException.class,
+        ImagenReferenciaNoEncontradaException.class})
     public ResponseEntity<ApiResponse<Void>> manejarNoEncontrado(RuntimeException ex) {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), null);
     }

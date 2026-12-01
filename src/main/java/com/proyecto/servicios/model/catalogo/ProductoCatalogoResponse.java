@@ -12,5 +12,7 @@ public record ProductoCatalogoResponse(
         String categoria,
         Integer tipoFront,
         boolean requiereReferencia,
-        boolean disponible) {
+        boolean disponible,
+        String imagenReferenciaUrl,
+        String logoUrl) {
 }

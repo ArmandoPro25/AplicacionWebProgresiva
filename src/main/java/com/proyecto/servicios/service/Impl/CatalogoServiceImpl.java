@@ -4,14 +4,16 @@ import com.proyecto.servicios.entity.producto.ProductoEntity;
 import com.proyecto.servicios.model.catalogo.CatalogoRequest;
 import com.proyecto.servicios.model.catalogo.CatalogoResponse;
 import com.proyecto.servicios.model.catalogo.CategoriaResponse;
+import com.proyecto.servicios.model.catalogo.ImagenReferencia;
 import com.proyecto.servicios.model.catalogo.ProductoCatalogoResponse;
 import com.proyecto.servicios.repositorys.producto.ProductoRepository;
+import com.proyecto.servicios.service.CatalogoService;
+import com.proyecto.servicios.service.ProductoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.proyecto.servicios.service.CatalogoService;
 
 import java.util.List;
 import java.util.Locale;
@@ -20,12 +22,14 @@ import java.util.Locale;
 public class CatalogoServiceImpl implements CatalogoService {
 
     private final ProductoRepository productoRepository;
+    private final ProductoService productoService;
 
     // Debe coincidir con TIPOS_CANJEABLES de TransaccionRegistroServiceImpl
     private static final java.util.Set<Integer> CATEGORIAS_NO_SOPORTADAS = java.util.Set.of(10, 11);
 
-    public CatalogoServiceImpl(ProductoRepository productoRepository) {
+    public CatalogoServiceImpl(ProductoRepository productoRepository, ProductoService productoService) {
         this.productoRepository = productoRepository;
+        this.productoService = productoService;
     }
 
     @Override
@@ -57,16 +61,32 @@ public class CatalogoServiceImpl implements CatalogoService {
                 .toList();
     }
 
+    @Override
+    public ImagenReferencia obtenerImagenReferencia(Integer idServicio) {
+        return productoService.obtenerImagenReferencia(idServicio);
+    }
+
+    @Override
+    public ImagenReferencia obtenerLogoServicio(Integer idServicio) {
+        return productoService.obtenerLogoServicio(idServicio);
+    }
+
     private ProductoCatalogoResponse aRespuesta(ProductoEntity p) {
         Integer tipo = p.getTipoFront();
         boolean disponible = tipo != null && (tipo == 1 || tipo == 2)
             && !CATEGORIAS_NO_SOPORTADAS.contains(p.getIdCatTipoServicio());
         boolean requiereReferencia = tipo != null && tipo == 2;
+        String imagenReferenciaUrl = p.getIdServicio() != null
+                ? "/catalogo/servicios/" + p.getIdServicio() + "/imagen-referencia"
+                : null;
+        String logoUrl = p.getIdServicio() != null
+                ? "/catalogo/servicios/" + p.getIdServicio() + "/logo"
+                : null;
         return new ProductoCatalogoResponse(
                 p.getId(), p.getIdServicio(), p.getIdProducto(),
                 p.getServicio(), p.getProducto(), p.getLegend(),
                 p.getPrecio(), p.getIdCatTipoServicio(), nombreCategoria(p.getIdCatTipoServicio()),
-                tipo, requiereReferencia, disponible);
+                tipo, requiereReferencia, disponible, imagenReferenciaUrl, logoUrl);
     }
 
     private String nombreCategoria(Integer id) {
